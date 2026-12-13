@@ -1,6 +1,6 @@
 # IV110 — Arabidopsis thaliana pangenome workflows
 
-A curated collection of **30 relevant original scientific scripts**, grouped under English-language directories, plus three platform-specific workflow foundations. The selected original script contents have not been modified. Folder names are English; original script filenames remain unchanged to preserve provenance and cross-references.
+A curated collection of **30 relevant original scientific scripts** plus three platform-specific workflow foundations. The selected original script contents have not been modified. Original script filenames remain unchanged to preserve provenance and cross-references.
 
 ## Repository structure
 
@@ -17,9 +17,9 @@ scripts/
   variant_analysis/nanopore/
   MANIFEST.csv
 workflows/
-  metacentrum/       # PBS/Torque job-dependency orchestration
-  terra/             # WDL draft
-  galaxy/            # Galaxy Format2 draft
+  metacentrum/
+  terra/
+  galaxy/
 docs/
   workflow-map.md
   script-selection.md
