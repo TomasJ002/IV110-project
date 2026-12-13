@@ -12,9 +12,11 @@
   "ArabidopsisIlluminaComparison.graph_dist": "gs://YOUR_BUCKET/athal.dist",
   "ArabidopsisIlluminaComparison.graph_min": "gs://YOUR_BUCKET/athal.shortread.withzip.min",
   "ArabidopsisIlluminaComparison.graph_zipcodes": "gs://YOUR_BUCKET/athal.shortread.zipcodes",
-  "ArabidopsisIlluminaComparison.sample": "SRR33482131",
   "ArabidopsisIlluminaComparison.fastp_docker": "REPLACE_WITH_VERIFIED_FASTP_IMAGE",
   "ArabidopsisIlluminaComparison.mapping_docker": "REPLACE_WITH_VERIFIED_BWA_SAMTOOLS_IMAGE",
   "ArabidopsisIlluminaComparison.graph_docker": "REPLACE_WITH_VERIFIED_VG_IMAGE",
-  "ArabidopsisIlluminaComparison.bcftools_docker": "REPLACE_WITH_VERIFIED_BCFTOOLS_IMAGE"
+  "ArabidopsisIlluminaComparison.bcftools_docker": "REPLACE_WITH_VERIFIED_BCFTOOLS_IMAGE",
+  "ArabidopsisIlluminaComparison.fastqc_multiqc_docker": "REPLACE_WITH_VERIFIED_FASTQC_MULTIQC_IMAGE",
+  "ArabidopsisIlluminaComparison.compare_variants": false,
+  "ArabidopsisIlluminaComparison.sample": "SRR33482131"
 }

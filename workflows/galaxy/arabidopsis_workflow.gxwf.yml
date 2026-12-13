@@ -1,40 +1,69 @@
 class: GalaxyWorkflow
-label: Arabidopsis pangenome read QC and alignment — adaptation template
+label: Arabidopsis Illumina mapping and variant analysis — platform adaptation
 annotation: >-
-  Source-mapped Galaxy Format2 draft for the IV110 project. Tool versions and
-  parameter connections MUST be resolved against the target Galaxy instance
-  and workflow imported/tested before use. Graph building and graph variant
-  analysis require custom tools not available by default on public Galaxy.
+  IV110 Galaxy Format2 adaptation scaffold. This is NOT import-tested and the
+  tool IDs, parameters and output ports must be adapted to a specific Galaxy
+  instance. Stages mirror the exact six-script MetaCentrum Illumina pipeline.
 inputs:
-  reads_R1:
-    type: data
-    format: fastqsanger.gz
-  reads_R2:
-    type: data
-    format: fastqsanger.gz
-  nuclear_reference:
-    type: data
-    format: fasta
-outputs: {}
+  reads_R1: {type: data, format: fastqsanger.gz}
+  reads_R2: {type: data, format: fastqsanger.gz}
+  nuclear_reference: {type: data, format: fasta}
+  graph_gbz: {type: data}
+  graph_dist: {type: data}
+  graph_min: {type: data}
+  graph_zipcodes: {type: data}
 steps:
   raw_qc_r1:
     tool_id: fastqc
-    in:
-      input_file: reads_R1
+    in: {input_file: reads_R1}
   raw_qc_r2:
     tool_id: fastqc
-    in:
-      input_file: reads_R2
+    in: {input_file: reads_R2}
   trim_paired_reads:
     tool_id: fastp
-    in:
-      input_1: reads_R1
-      input_2: reads_R2
+    in: {input_1: reads_R1, input_2: reads_R2}
   trimmed_qc_r1:
     tool_id: fastqc
-    in:
-      input_file: trim_paired_reads/output_1
+    in: {input_file: trim_paired_reads/output_1}
   trimmed_qc_r2:
     tool_id: fastqc
+    in: {input_file: trim_paired_reads/output_2}
+  # The following tool IDs and ports are placeholders. Replace them using
+  # tools actually installed on your Galaxy instance before importing.
+  map_graph:
+    tool_id: REPLACE_WITH_VG_GIRAFFE_TOOL_ID
     in:
-      input_file: trim_paired_reads/output_2
+      fastq1: trim_paired_reads/output_1
+      fastq2: trim_paired_reads/output_2
+      gbz: graph_gbz
+      dist: graph_dist
+      minimizer: graph_min
+      zipcodes: graph_zipcodes
+  map_linear:
+    tool_id: REPLACE_WITH_BWA_MEM_TOOL_ID
+    in:
+      fastq1: trim_paired_reads/output_1
+      fastq2: trim_paired_reads/output_2
+      reference: nuclear_reference
+  mapping_statistics:
+    tool_id: REPLACE_WITH_MAPPING_COMPARISON_TOOL_ID
+    in:
+      gam: map_graph/output_gam
+      bam: map_linear/output_bam
+  graph_variant_call:
+    tool_id: REPLACE_WITH_VG_PACK_CALL_TOOL_ID
+    in:
+      gam: map_graph/output_gam
+      gbz: graph_gbz
+  linear_variant_call:
+    tool_id: REPLACE_WITH_BCFTOOLS_CALL_TOOL_ID
+    in:
+      bam: map_linear/output_bam
+      reference: nuclear_reference
+  # Optional count comparison; exact concordance requires normalized VCFs
+  # on the same reference coordinate system.
+  variant_comparison:
+    tool_id: REPLACE_WITH_VCF_COMPARISON_TOOL_ID
+    in:
+      graph_vcf: graph_variant_call/output_vcf
+      linear_vcf: linear_variant_call/output_vcf

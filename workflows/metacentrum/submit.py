@@ -84,22 +84,36 @@ def plan(targets):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--project', type=Path, default=Path('/storage/plzen1/home/pavlinap/tymovy_projekt'))
+    p.add_argument('--illumina-only', action='store_true', help='Schedule the six Illumina stages using an already-built graph and reference')
     p.add_argument('--submit', action='store_true', help='Actually submit PBS jobs (otherwise dry-run)')
     p.add_argument('--with-pggb', action='store_true', help='Add per-chromosome PGGB construction')
     p.add_argument('--target', choices=list(STEPS), action='append', help='Build only selected target(s) plus dependencies')
     p.add_argument('--record', type=Path, default=Path('submitted_jobs.json'))
     a = p.parse_args()
-    targets = a.target or (DEFAULT + (PGGB if a.with_pggb else []))
+    if a.illumina_only and a.with_pggb:
+        p.error('--illumina-only cannot be combined with --with-pggb')
+    targets = a.target or (['illumina_qc','illumina_trim','map_graph','map_linear','mapping_stats','call_graph','call_linear','compare_variants'] if a.illumina_only else DEFAULT + (PGGB if a.with_pggb else []))
     order = plan(targets)
+    # --illumina-only assumes the Cactus graph already exists; skip its build dependency.
+    if a.illumina_only and not a.target:
+        order = [x for x in order if x not in {'qc','cactus','graph_stats'}]
+        needed = ['pangenome_ref_Col0/athal.gbz', 'pangenome_ref_Col0/athal.dist',
+                  'pangenome_ref_Col0/athal.shortread.withzip.min',
+                  'pangenome_ref_Col0/athal.shortread.zipcodes', 'Col0_nuclear.fna']
+        missing = [x for x in needed if not (a.project / x).is_file()]
+        if missing: p.error('Missing prebuilt Illumina inputs: ' + ', '.join(missing))
     if not a.project.is_dir(): p.error(f'Project directory does not exist: {a.project}')
     if not (a.project/'.venv/bin/activate').exists():
         p.error('Missing expected project .venv/bin/activate')
     ids = {}
+    if a.submit and a.record.exists():
+        p.error(f'Record already exists: {a.record}. Choose another --record to avoid losing job IDs.')
     for step in order:
         script, deps = STEPS[step]
         source = SCRIPTS / SCRIPT_PATHS[script]
         if not source.is_file(): p.error(f'Missing original script: {source}')
         cmd = ['qsub', '-d', str(a.project)]  # Explicitly set PBS working directory
+        deps = [d for d in deps if d in order]
         if deps:
             if a.submit: cmd.extend(['-W', 'depend=afterok:' + ':'.join(ids[d] for d in deps)])
             else: cmd.extend(['-W','depend=afterok:' + ':'.join(deps)])
