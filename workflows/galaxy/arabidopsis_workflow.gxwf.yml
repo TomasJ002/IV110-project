@@ -1,0 +1,40 @@
+class: GalaxyWorkflow
+label: Arabidopsis pangenome read QC and alignment — adaptation template
+annotation: >-
+  Source-mapped Galaxy Format2 draft for the IV110 project. Tool versions and
+  parameter connections MUST be resolved against the target Galaxy instance
+  and workflow imported/tested before use. Graph building and graph variant
+  analysis require custom tools not available by default on public Galaxy.
+inputs:
+  reads_R1:
+    type: data
+    format: fastqsanger.gz
+  reads_R2:
+    type: data
+    format: fastqsanger.gz
+  nuclear_reference:
+    type: data
+    format: fasta
+outputs: {}
+steps:
+  raw_qc_r1:
+    tool_id: fastqc
+    in:
+      input_file: reads_R1
+  raw_qc_r2:
+    tool_id: fastqc
+    in:
+      input_file: reads_R2
+  trim_paired_reads:
+    tool_id: fastp
+    in:
+      input_1: reads_R1
+      input_2: reads_R2
+  trimmed_qc_r1:
+    tool_id: fastqc
+    in:
+      input_file: trim_paired_reads/output_1
+  trimmed_qc_r2:
+    tool_id: fastqc
+    in:
+      input_file: trim_paired_reads/output_2
