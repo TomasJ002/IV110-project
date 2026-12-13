@@ -1,40 +1,19 @@
-# IV110 — Arabidopsis thaliana pangenome workflows
+# Terra / WDL Illumina port
 
-A curated collection of **30 relevant original scientific scripts** plus three platform-specific workflow foundations. The selected original script contents have not been modified. Original script filenames remain unchanged to preserve provenance and cross-references.
+`arabidopsis_reads.wdl` now declares raw FastQC/MultiQC, fastp trimming,
+trimmed QC, independent graph and linear mapping, mapping statistics, graph
+`vg pack`/`vg call` and linear `bcftools` variants, and optional count comparison.
+Input FASTQs, reference/indices, graph/indices and container images are required.
 
-## Repository structure
+**Not validated on Terra.** Container images in the JSON template are
+placeholders. Verify images include the commands required in every WDL task;
+particularly `vg`, `bcftools`, `bgzip`, `samtools` and Python for mixed tasks.
+The graph calls are *not* automatically renamed/normalized into linear
+reference coordinates. As a result, `CompareVariants` reports counts rather
+than claiming coordinate-level concordance. Porting the full graph-VCF
+harmonization logic from source script `05a` is still required.
 
-```text
-scripts/
-  assembly_qc/
-  graph_construction/
-  graph_analysis/
-  read_processing/illumina/
-  read_processing/nanopore/
-  read_mapping/illumina/
-  read_mapping/nanopore/
-  variant_analysis/illumina/
-  variant_analysis/nanopore/
-  MANIFEST.csv
-workflows/
-  metacentrum/
-  terra/
-  galaxy/
-docs/
-  workflow-map.md
-  script-selection.md
-tests/
-  check_repository.py
-```
-
-### Scope
-
-- Eight *Arabidopsis thaliana* assemblies; Minigraph-Cactus and PGGB; assembly QC and graph comparison.
-- Illumina and ONT QC, graph/linear mapping, variant calling and comparison.
-- Script content is maintained as-is: several scripts depend on the original MetaCentrum dataset paths, `.venv`, and scratch storage.
-- The three workflows are **not yet production-validated or feature-equivalent**. Terra and Galaxy require further porting, tool/container configuration, and execution tests.
-- No assemblies, FASTQ, BAM, GAM, indexes, binary environments, credentials or generated datasets are included.
-
-Run `python3 tests/check_repository.py` for an offline integrity check. Run the MetaCentrum orchestrator **without** `--submit` first; read the per-platform READMEs before attempting paid or HPC execution.
-
-The `scripts/MANIFEST.csv` maps current paths to original archive paths and includes SHA-256 checksums. See `docs/script-selection.md` for inclusions and exclusions.
+The WDL reproduces the six processing stages at a high level but is **not**
+scientifically equivalent to every QC and statistical detail in the original
+PBS scripts. Run `miniwdl check workflows/terra/arabidopsis_reads.wdl` and
+then a small Terra test before using these results in a report.

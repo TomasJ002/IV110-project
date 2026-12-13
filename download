@@ -1,0 +1,29 @@
+# Genome data / mapping products
+*.fna
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+*.bam
+*.bai
+*.cram
+*.gam
+*.gbz
+*.gfa
+*.gfa.gz
+*.og
+*.sif
+*.vcf.gz
+*.vcf.gz.tbi
+*.vcf.gz.csi
+*.tar.gz
+# Runtime state and secrets
+.venv/
+__pycache__/
+*.pyc
+*.log
+.env
+.env.*
+*.pem
+*.key
+submitted_jobs.json
