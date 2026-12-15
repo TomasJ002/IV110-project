@@ -17,16 +17,24 @@ for step in ordered:
 for step in required:
     src = ns['STEPS'][step][0]
     assert (root/'scripts'/ns['SCRIPT_PATHS'][src]).is_file(), src
-wdl = (root/'workflows/terra/arabidopsis_nanopore.wdl').read_text()
-for task in ['FilterLongReads','LongReadQC','MapGraph','MapLinear',
-             'MappingStatistics','CallGraph','CallLinear','CompareVariantCounts']:
+wdl = (root/'workflows/terra/arabidopsis_reads.wdl').read_text()
+for task in ['NanoFilterLongReads','NanoLongReadQC','NanoMapGraph','NanoMapLinear',
+             'NanoMappingStatistics','NanoCallGraph','NanoCallLinear','NanoCompareVariantCounts']:
     assert f'task {task} ' in wdl
 try:
     import yaml
 except ImportError:
     print('WARN: PyYAML missing: skipping Galaxy parse')
 else:
-    galaxy = yaml.safe_load((root/'workflows/galaxy/arabidopsis_nanopore.gxwf.yml').read_text())
+    galaxy = yaml.safe_load((root/'workflows/galaxy/arabidopsis_workflow.gxwf.yml').read_text())
     assert galaxy['class']=='GalaxyWorkflow'
-    assert len(galaxy['steps'])>=8
+    assert len(galaxy['steps'])>=17
+    assert 'nanopore_compare_variant_counts' in galaxy['steps']
 print('OK: static Nanopore dependency/source/YAML checks')
+
+# One entry-point workflow per platform; optional scientific branches within it.
+assert not (root/'workflows/terra/arabidopsis_nanopore.wdl').exists()
+assert not (root/'workflows/galaxy/arabidopsis_nanopore.gxwf.yml').exists()
+assert 'workflow ArabidopsisReadAnalysis {' in wdl
+assert 'if (run_illumina)' in wdl and 'if (run_nanopore)' in wdl
+assert 'nanopore_qc' in galaxy['steps']

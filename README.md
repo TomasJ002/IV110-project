@@ -99,7 +99,9 @@ Three further MetaCentrum source scripts have been incorporated (33 curated scri
 The Nanopore branch is now **represented separately for all three platforms**:
 
 - [MetaCentrum orchestrator](workflows/metacentrum/submit.py): `--nanopore-only` produces a dependency-aware dry-run plan, but submission is blocked until legacy GAM-path and cleanup defects are fixed.
-- [Terra Nanopore WDL](workflows/terra/arabidopsis_nanopore.wdl): cloud-native adaptation accepting external container images, untested on Terra.
-- [Galaxy Nanopore template](workflows/galaxy/arabidopsis_nanopore.gxwf.yml): workflow outline with unresolved instance-specific tool IDs.
 
 See [Nanopore integration and blockers](docs/nanopore-workflow.md). **Neither Terra nor Galaxy Nanopore adaptation has been run end-to-end.** No Nanopore run should be submitted using the uncorrected original MetaCentrum sources.
+
+## Unified workflow entry points
+
+Each platform now has **one main workflow** with Illumina and Nanopore branches: `workflows/metacentrum/submit.py`, `workflows/terra/arabidopsis_reads.wdl`, and `workflows/galaxy/arabidopsis_workflow.gxwf.yml`. Terra branch toggles: `run_illumina`, `run_nanopore`. The three platform workflows are not yet scientifically or production validated.

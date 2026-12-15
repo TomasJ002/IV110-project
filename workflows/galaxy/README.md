@@ -1,18 +1,5 @@
-# Galaxy Illumina adaptation scaffold
+# Galaxy — unified Illumina and Nanopore template
 
-The Format2 YAML models the six original Illumina stages and optional VCF
-comparison. It is **not yet importable as a working workflow**: tool IDs,
-ports, index requirements, parameters and graph-specific wrappers must be
-resolved for the target Galaxy server.
+`arabidopsis_workflow.gxwf.yml` contains both branches of read processing in one Galaxy Format2-style YAML scaffold, using `nanopore_` prefixes for Nanopore step IDs. The two branches share `nuclear_reference`, but read inputs are distinct. Illumina and Nanopore mapping/variant-analysis steps connect to their own upstream outputs.
 
-Order: FastQC → fastp + FastQC → graph Giraffe / linear BWA-MEM → mapping stats
-→ graph vg pack/call / linear bcftools → optional variant comparison.
-
-Before importing: install/identify each tool in the target Galaxy instance;
-replace every `REPLACE_WITH_...` token; match tool input/output port names;
-pass appropriate reference indexes; validate with Planemo and a small dataset.
-Do not use the scaffold as evidence of a finished Galaxy execution.
-
-### Nanopore adaptation scaffold
-
-`arabidopsis_nanopore.gxwf.yml` adds the Nanopore analysis branch. It contains deliberately unresolved Galaxy tool IDs and ports; the target instance must be configured before this can be imported and run. See `docs/nanopore-workflow.md`.
+**Not production-importable as supplied.** Placeholder `REPLACE_WITH_...` tool IDs and ports must be mapped to tools installed on the intended Galaxy server, and the structure must be validated with a Galaxy workflow parser and server import/test. The VCF comparison steps must not be interpreted as exact variant concordance unless coordinate and reference conventions are verified.
