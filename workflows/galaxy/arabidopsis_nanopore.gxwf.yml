@@ -1,0 +1,40 @@
+class: GalaxyWorkflow
+label: Arabidopsis Nanopore graph and linear analysis — adaptation template
+annotation: >-
+  Source-mapped Galaxy Format2 scaffold, NOT an importable production workflow.
+  REPLACE_WITH tool IDs and their input/output port names must be adapted to a
+  target Galaxy instance. Exact VCF concordance is not meaningful without
+  confirmed shared coordinate system and reference-normalization.
+inputs:
+  nanopore_reads: {type: data, format: fastq.gz}
+  nuclear_reference: {type: data, format: fasta}
+  graph_gfa: {type: data}
+  graph_gbz: {type: data}
+steps:
+  nanopore_qc:
+    tool_id: REPLACE_WITH_NANOPLOT_TOOL_ID
+    in: {reads: nanopore_reads}
+  filter_long_reads:
+    tool_id: REPLACE_WITH_FILTLONG_TOOL_ID
+    in: {reads: nanopore_reads}
+  map_graph:
+    tool_id: REPLACE_WITH_GRAPHALIGNER_TOOL_ID
+    in: {reads: filter_long_reads/filtered_fastq, gfa: graph_gfa}
+  map_linear:
+    tool_id: REPLACE_WITH_MINIMAP2_TOOL_ID
+    in: {reads: filter_long_reads/filtered_fastq, reference: nuclear_reference}
+  mapping_stats:
+    tool_id: REPLACE_WITH_NANOPORE_MAPPING_STATS_TOOL_ID
+    in: {gam: map_graph/output_gam, bam: map_linear/output_bam, gbz: graph_gbz}
+  call_graph:
+    tool_id: REPLACE_WITH_VG_PACK_CALL_TOOL_ID
+    in: {gam: map_graph/output_gam, gbz: graph_gbz}
+  filter_graph_variants:
+    tool_id: REPLACE_WITH_BCFTOOLS_FILTER_TOOL_ID
+    in: {vcf: call_graph/output_vcf}
+  call_linear:
+    tool_id: REPLACE_WITH_BCFTOOLS_CALL_TOOL_ID
+    in: {bam: map_linear/output_bam, reference: nuclear_reference}
+  compare_variant_counts:
+    tool_id: REPLACE_WITH_VCF_COUNT_COMPARISON_TOOL_ID
+    in: {graph_vcf: filter_graph_variants/output_vcf, linear_vcf: call_linear/output_vcf}

@@ -12,3 +12,7 @@ Before importing: install/identify each tool in the target Galaxy instance;
 replace every `REPLACE_WITH_...` token; match tool input/output port names;
 pass appropriate reference indexes; validate with Planemo and a small dataset.
 Do not use the scaffold as evidence of a finished Galaxy execution.
+
+### Nanopore adaptation scaffold
+
+`arabidopsis_nanopore.gxwf.yml` adds the Nanopore analysis branch. It contains deliberately unresolved Galaxy tool IDs and ports; the target instance must be configured before this can be imported and run. See `docs/nanopore-workflow.md`.

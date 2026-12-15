@@ -33,6 +33,7 @@ SCRIPT_PATHS = {
     '04_short_read_mapping_stats.sh': 'read_mapping/illumina/04_short_read_mapping_stats.sh',
     'pangenome_pggb_giraffe.sh': 'read_mapping/illumina/pangenome_pggb_giraffe.sh',
     'graphaligner.sh': 'read_mapping/nanopore/graphaligner.sh',
+    'longread_mapping_stats.sh': 'read_mapping/nanopore/longread_mapping_stats.sh',
     'map_long_linear_ref.sh': 'read_mapping/nanopore/map_long_linear_ref.sh',
     'pangenome_mapping_longreads.sh': 'read_mapping/nanopore/pangenome_mapping_longreads.sh',
     '05a_short_read_variant_call_pangenome.sh': 'variant_analysis/illumina/05a_short_read_variant_call_pangenome.sh',
@@ -41,6 +42,8 @@ SCRIPT_PATHS = {
     'vcf_short_filter_stats.sh': 'variant_analysis/illumina/vcf_short_filter_stats.sh',
     'vg_call_nanopore.sh': 'variant_analysis/nanopore/vg_call_nanopore.sh',
     'variant_call_long_linear.sh': 'variant_analysis/nanopore/variant_call_long_linear.sh',
+    'variant_call_long_linear_fixed.sh': 'variant_analysis/nanopore/variant_call_long_linear_fixed.sh',
+    'variant_comparison_nanopore.sh': 'variant_analysis/nanopore/variant_comparison_nanopore.sh',
     'vcf_long_filter_stats.sh': 'variant_analysis/nanopore/vcf_long_filter_stats.sh',
     'vcf_long_filter_stats2.sh': 'variant_analysis/nanopore/vcf_long_filter_stats2.sh',
 }
@@ -64,10 +67,21 @@ STEPS = {
     'call_graph': ('05a_short_read_variant_call_pangenome.sh', ['map_graph']),
     'call_linear': ('05b_short_read_variant_call_linear.sh', ['map_linear']),
     'compare_variants': ('06_short_read_variant_comparison.sh', ['call_graph','call_linear']),
+    'nanopore_qc': ('nanopore_sekvencie/01_nanopore_qc_filter.sh', []),
+    'nanopore_graph_map': ('graphaligner.sh', ['nanopore_qc', 'cactus']),
+    'nanopore_linear_map': ('map_long_linear_ref.sh', ['nanopore_qc']),
+    'nanopore_mapping_stats': ('longread_mapping_stats.sh', ['nanopore_graph_map', 'nanopore_linear_map']),
+    'nanopore_graph_call': ('vg_call_nanopore.sh', ['nanopore_graph_map']),
+    'nanopore_graph_filter': ('vcf_long_filter_stats.sh', ['nanopore_graph_call']),
+    'nanopore_linear_call': ('variant_call_long_linear_fixed.sh', ['nanopore_linear_map']),
+    'nanopore_variant_comparison': ('variant_comparison_nanopore.sh', ['nanopore_graph_filter', 'nanopore_linear_call']),
 }
 # Complete workflows can be large. Optional steps are intentionally opt-in.
 DEFAULT = ['qc','cactus','graph_stats','illumina_qc','illumina_trim','map_graph',
            'map_linear','mapping_stats','call_graph','call_linear','compare_variants']
+NANOPORE = ['nanopore_qc', 'nanopore_graph_map', 'nanopore_linear_map',
+            'nanopore_mapping_stats', 'nanopore_graph_call', 'nanopore_graph_filter',
+            'nanopore_linear_call', 'nanopore_variant_comparison']
 PGGB = ['pggb_chr1','pggb_chr2','pggb_chr3','pggb_chr4','pggb_chr5','pggb_combine']
 
 
@@ -84,16 +98,33 @@ def plan(targets):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--project', type=Path, default=Path('/storage/plzen1/home/pavlinap/tymovy_projekt'))
+    p.add_argument('--nanopore-only', action='store_true', help='Plan ONT branch using existing pangenome (dry run unless --submit)')
+    p.add_argument('--with-nanopore', action='store_true', help='Include ONT branch in full plan')
     p.add_argument('--illumina-only', action='store_true', help='Schedule the six Illumina stages using an already-built graph and reference')
     p.add_argument('--submit', action='store_true', help='Actually submit PBS jobs (otherwise dry-run)')
     p.add_argument('--with-pggb', action='store_true', help='Add per-chromosome PGGB construction')
     p.add_argument('--target', choices=list(STEPS), action='append', help='Build only selected target(s) plus dependencies')
     p.add_argument('--record', type=Path, default=Path('submitted_jobs.json'))
     a = p.parse_args()
-    if a.illumina_only and a.with_pggb:
-        p.error('--illumina-only cannot be combined with --with-pggb')
-    targets = a.target or (['illumina_qc','illumina_trim','map_graph','map_linear','mapping_stats','call_graph','call_linear','compare_variants'] if a.illumina_only else DEFAULT + (PGGB if a.with_pggb else []))
+    if a.illumina_only and (a.with_pggb or a.with_nanopore or a.nanopore_only):
+        p.error('--illumina-only cannot be combined with --with-pggb/--with-nanopore/--nanopore-only')
+    if a.nanopore_only and (a.with_pggb or a.with_nanopore or a.illumina_only):
+        p.error('--nanopore-only cannot be combined with --with-pggb/--with-nanopore/--illumina-only')
+    if a.target:
+        targets = a.target
+    elif a.nanopore_only:
+        targets = NANOPORE
+    elif a.illumina_only:
+        targets = ['illumina_qc','illumina_trim','map_graph','map_linear',
+                   'mapping_stats','call_graph','call_linear','compare_variants']
+    else:
+        targets = DEFAULT + (PGGB if a.with_pggb else []) + (NANOPORE if a.with_nanopore else [])
     order = plan(targets)
+    if a.nanopore_only and not a.target:
+        order = [x for x in order if x not in {'qc','cactus','graph_stats'}]
+        needed = ['pangenome/athal.gbz', 'pangenome/athal.gfa.gz', 'Col0_nuclear.fna']
+        missing = [x for x in needed if not (a.project / x).is_file()]
+        if missing: p.error('Missing prebuilt Nanopore inputs: ' + ', '.join(missing))
     # --illumina-only assumes the Cactus graph already exists; skip its build dependency.
     if a.illumina_only and not a.target:
         order = [x for x in order if x not in {'qc','cactus','graph_stats'}]
@@ -106,6 +137,10 @@ def main():
     if not (a.project/'.venv/bin/activate').exists():
         p.error('Missing expected project .venv/bin/activate')
     ids = {}
+    # Keep original scientific sources byte-identical; some contain known runtime defects.
+    if a.submit and set(NANOPORE).intersection(order):
+        p.error('Nanopore scripts contain unresolved cleanup and GAM-path defects; '
+                'submission is disabled until fixed workflow adapters are validated.')
     if a.submit and a.record.exists():
         p.error(f'Record already exists: {a.record}. Choose another --record to avoid losing job IDs.')
     for step in order:

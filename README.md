@@ -30,8 +30,10 @@ docs/
   illumina-workflow.md          Confirmed Illumina stage order
   workflow-map.md              Project workflow overview
   script-selection.md          Curated source selection
- tests/
+  nanopore-workflow.md         Nanopore pipeline integration and blockers
+tests/
   check_repository.py          Source integrity validation
+  check_nanopore_workflows.py   Static ONT dependency verification
 ```
 
 ## Confirmed Illumina analysis sequence
@@ -87,3 +89,17 @@ Genome assemblies, FASTQ reads, alignments, graph indexes, generated results, bi
 - **Filip Bartek:** Pangenome construction, characterization, genomic variation, and alternative reference-backbone comparisons.
 - **Pavlína Prombergerová and Natália Hanuljaková:** Read QC, preprocessing, alignment, variant calling, and sequencing-data assessment.
 - **Tomáš Júda:** Environment maintenance, assembly QC with QUAST and Compleasm, workflow integration, and report preparation.
+
+## Nanopore script update (15 December 2026)
+
+Three further MetaCentrum source scripts have been incorporated (33 curated scripts total). They are not yet connected to the workflow engines. See [Nanopore integration audit](docs/nanopore-update.md) for known issues and prerequisites.
+
+## Nanopore workflow update (15 December 2026)
+
+The Nanopore branch is now **represented separately for all three platforms**:
+
+- [MetaCentrum orchestrator](workflows/metacentrum/submit.py): `--nanopore-only` produces a dependency-aware dry-run plan, but submission is blocked until legacy GAM-path and cleanup defects are fixed.
+- [Terra Nanopore WDL](workflows/terra/arabidopsis_nanopore.wdl): cloud-native adaptation accepting external container images, untested on Terra.
+- [Galaxy Nanopore template](workflows/galaxy/arabidopsis_nanopore.gxwf.yml): workflow outline with unresolved instance-specific tool IDs.
+
+See [Nanopore integration and blockers](docs/nanopore-workflow.md). **Neither Terra nor Galaxy Nanopore adaptation has been run end-to-end.** No Nanopore run should be submitted using the uncorrected original MetaCentrum sources.

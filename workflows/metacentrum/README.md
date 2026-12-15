@@ -18,3 +18,11 @@ outputs already exist. Run validation on a small dataset before production.
 Sequence: raw QC → trim+QC → graph/linear mapping → mapping stats;
 each mapped branch independently feeds its variant caller; final comparison
 waits for both variant callers. Comparison is optional via `--target`.
+
+### Nanopore planned branch (dry-run only)
+
+```bash
+python3 workflows/metacentrum/submit.py --nanopore-only --project /storage/plzen1/home/pavlinap/tymovy_projekt
+```
+
+This plans Nanopore QC/filtering, parallel graph+linear mapping, mapping statistics, graph variant calling+filtering, linear variant calling (fixed source), and comparison. **Nanopore PBS submission is deliberately disabled** due to known original script errors. See `docs/nanopore-workflow.md`.
