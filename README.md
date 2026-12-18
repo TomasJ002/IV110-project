@@ -76,7 +76,7 @@ Consult [`workflows/terra/README.md`](workflows/terra/README.md) and [`workflows
 
 ## Reproducibility and data
 
-This repository contains **29 selected scientific source scripts**, curated from a larger project export. Original script contents were retained, and `scripts/MANIFEST.csv` records paths and SHA-256 checksums. Verify source integrity using:
+This repository contains **27 selected scientific source scripts**, curated from a larger project export. Original script contents were retained, and `scripts/MANIFEST.csv` records paths and SHA-256 checksums. Verify source integrity using:
 
 ```bash
 python3 tests/check_repository.py

@@ -1,6 +1,6 @@
 # Three-platform workflow scope and provenance
 
-29 curated original scripts are copied unchanged under English-language `scripts/` directories (see `scripts/MANIFEST.csv`). They were **not** designed as a single portable workflow: many assume a specific HPC account, fixed read identifiers, local datasets, scratch directories, and a shared `.venv`. The workflow stages below are derived from the scripts' content and filenames; a filename alone does not establish that the stage was validated.
+27 curated original scripts are copied unchanged under English-language `scripts/` directories (see `scripts/MANIFEST.csv`). They were **not** designed as a single portable workflow: many assume a specific HPC account, fixed read identifiers, local datasets, scratch directories, and a shared `.venv`. The workflow stages below are derived from the scripts' content and filenames; a filename alone does not establish that the stage was validated.
 
 ## Global DAG (target architecture)
 
