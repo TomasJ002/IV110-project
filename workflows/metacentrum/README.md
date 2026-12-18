@@ -1,7 +1,7 @@
 # MetaCentrum Illumina orchestration
 
 `submit.py` submits the original PBS scripts and uses `afterok` dependencies.
-It does not rewrite the six source scripts and therefore assumes their hardcoded
+It does not rewrite the five source stages and therefore assumes their hardcoded
 project paths, the single `SRR33482131` sample and their installed runtimes.
 
 Dry-run the Illumina-only branch (requires an existing Col-0 graph):
@@ -16,8 +16,7 @@ Do not rerun expensive assembly construction without checking whether the
 outputs already exist. Run validation on a small dataset before production.
 
 Sequence: raw QC → trim+QC → graph/linear mapping → mapping stats;
-each mapped branch independently feeds its variant caller; final comparison
-waits for both variant callers. Comparison is optional via `--target`.
+each mapped branch independently feeds its variant caller.
 
 ### Nanopore planned branch (dry-run only)
 

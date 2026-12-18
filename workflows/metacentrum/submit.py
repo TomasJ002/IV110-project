@@ -25,7 +25,6 @@ SCRIPT_PATHS = {
     'pansketch_figures.sh': 'graph_analysis/pansketch_figures.sh',
     '01_short_read_qc.sh': 'read_processing/illumina/01_short_read_qc.sh',
     '02_short_read_trim_qc.sh': 'read_processing/illumina/02_short_read_trim_qc.sh',
-    'illumina_sekvencie/03_fastqc_trimmed.sh': 'read_processing/illumina/03_fastqc_trimmed.sh',
     'nanopore_sekvencie/01_nanopore_qc_filter.sh': 'read_processing/nanopore/01_nanopore_qc_filter.sh',
     'long_read_stats.sh': 'read_processing/nanopore/long_read_stats.sh',
     '03a_short_read_map_pangenome.sh': 'read_mapping/illumina/03a_short_read_map_pangenome.sh',
@@ -38,8 +37,6 @@ SCRIPT_PATHS = {
     'pangenome_mapping_longreads.sh': 'read_mapping/nanopore/pangenome_mapping_longreads.sh',
     '05a_short_read_variant_call_pangenome.sh': 'variant_analysis/illumina/05a_short_read_variant_call_pangenome.sh',
     '05b_short_read_variant_call_linear.sh': 'variant_analysis/illumina/05b_short_read_variant_call_linear.sh',
-    '06_short_read_variant_comparison.sh': 'variant_analysis/illumina/06_short_read_variant_comparison.sh',
-    'vcf_short_filter_stats.sh': 'variant_analysis/illumina/vcf_short_filter_stats.sh',
     'vg_call_nanopore.sh': 'variant_analysis/nanopore/vg_call_nanopore.sh',
     'variant_call_long_linear.sh': 'variant_analysis/nanopore/variant_call_long_linear.sh',
     'variant_call_long_linear_fixed.sh': 'variant_analysis/nanopore/variant_call_long_linear_fixed.sh',
@@ -66,7 +63,6 @@ STEPS = {
     'mapping_stats': ('04_short_read_mapping_stats.sh', ['map_graph','map_linear']),
     'call_graph': ('05a_short_read_variant_call_pangenome.sh', ['map_graph']),
     'call_linear': ('05b_short_read_variant_call_linear.sh', ['map_linear']),
-    'compare_variants': ('06_short_read_variant_comparison.sh', ['call_graph','call_linear']),
     'nanopore_qc': ('nanopore_sekvencie/01_nanopore_qc_filter.sh', []),
     'nanopore_graph_map': ('graphaligner.sh', ['nanopore_qc', 'cactus']),
     'nanopore_linear_map': ('map_long_linear_ref.sh', ['nanopore_qc']),
@@ -78,7 +74,7 @@ STEPS = {
 }
 # Complete workflows can be large. Optional steps are intentionally opt-in.
 DEFAULT = ['qc','cactus','graph_stats','illumina_qc','illumina_trim','map_graph',
-           'map_linear','mapping_stats','call_graph','call_linear','compare_variants']
+           'map_linear','mapping_stats','call_graph','call_linear']
 NANOPORE = ['nanopore_qc', 'nanopore_graph_map', 'nanopore_linear_map',
             'nanopore_mapping_stats', 'nanopore_graph_call', 'nanopore_graph_filter',
             'nanopore_linear_call', 'nanopore_variant_comparison']
@@ -100,7 +96,7 @@ def main():
     p.add_argument('--project', type=Path, default=Path('/storage/plzen1/home/pavlinap/tymovy_projekt'))
     p.add_argument('--nanopore-only', action='store_true', help='Plan ONT branch using existing pangenome (dry run unless --submit)')
     p.add_argument('--with-nanopore', action='store_true', help='Include ONT branch in full plan')
-    p.add_argument('--illumina-only', action='store_true', help='Schedule the six Illumina stages using an already-built graph and reference')
+    p.add_argument('--illumina-only', action='store_true', help='Schedule the five Illumina stages using an already-built graph and reference')
     p.add_argument('--submit', action='store_true', help='Actually submit PBS jobs (otherwise dry-run)')
     p.add_argument('--with-pggb', action='store_true', help='Add per-chromosome PGGB construction')
     p.add_argument('--target', choices=list(STEPS), action='append', help='Build only selected target(s) plus dependencies')
@@ -116,7 +112,7 @@ def main():
         targets = NANOPORE
     elif a.illumina_only:
         targets = ['illumina_qc','illumina_trim','map_graph','map_linear',
-                   'mapping_stats','call_graph','call_linear','compare_variants']
+                   'mapping_stats','call_graph','call_linear']
     else:
         targets = DEFAULT + (PGGB if a.with_pggb else []) + (NANOPORE if a.with_nanopore else [])
     order = plan(targets)
