@@ -46,7 +46,7 @@ The following original scripts define the short-read workflow. They are preserve
 4. **Mapping statistics:** `04_short_read_mapping_stats.sh`, after both alignments.
 5. **Parallel variant calling:** `05a_short_read_variant_call_pangenome.sh` (graph) and `05b_short_read_variant_call_linear.sh` (linear reference), each depending on its corresponding alignment.
 
-`06_short_read_variant_comparison.sh` is available as an optional final comparison step after both variant calls. A prebuilt pangenome graph and its indexes are required for graph alignment.
+A prebuilt pangenome graph and its indexes are required for graph alignment.
 
 ## Platform-specific workflows
 
@@ -76,7 +76,7 @@ Consult [`workflows/terra/README.md`](workflows/terra/README.md) and [`workflows
 
 ## Reproducibility and data
 
-This repository contains **30 selected scientific source scripts**, curated from a larger project export. Original script contents were retained, and `scripts/MANIFEST.csv` records paths and SHA-256 checksums. Verify source integrity using:
+This repository contains **29 selected scientific source scripts**, curated from a larger project export. Original script contents were retained, and `scripts/MANIFEST.csv` records paths and SHA-256 checksums. Verify source integrity using:
 
 ```bash
 python3 tests/check_repository.py
